@@ -15,7 +15,7 @@ def driver(request):
         d = webdriver.Chrome()
     else:
         d = webdriver.Firefox()
-
+    d.maximize_window()
     d.get(MAIN_URL)
     yield d
     d.quit()
