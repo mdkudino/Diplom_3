@@ -1,4 +1,3 @@
-# test_data.py
 MAIN_URL = "https://stellarburgers.education-services.ru/"
 LOGIN_URL = MAIN_URL + "login"
 REGISTER_URL = MAIN_URL + "register"

@@ -4,35 +4,21 @@ from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 import allure
 from test_data import MAIN_URL
-import time
 
 class MainPage(BasePage):
-    # Header
     constructor_button = (By.XPATH, ".//p[normalize-space()='Конструктор']/parent::*")
     order_list_button = (By.XPATH, ".//p[contains(normalize-space(),'Лента')]/parent::*")
     make_burger_label = (By.XPATH, ".//h1[contains(text(),'Соберите бургер')]")
-
-    # Первый ингредиент
     first_ingredient = (By.XPATH, "(//a[contains(@class,'BurgerIngredient_ingredient')])[1]")
-
-    # Счётчик на карточке ингредиента
     first_ingredient_counter = (
         By.XPATH,
         "((//a[contains(@class,'BurgerIngredient_ingredient')])[1]"
         "//p[contains(@class,'counter_counter__num')])[1]"
     )
-
-    # Модалка деталей ингредиента
     ingredient_modal_title = (By.XPATH, ".//h2[normalize-space()='Детали ингредиента']")
     modal_close_button = (By.XPATH, ".//button[contains(@class,'Modal_modal__close')]")
-
-    # Конструктор: область дропа
     constructor_drop_area = (By.XPATH, "//section[contains(@class,'BurgerConstructor_basket')]")
-
-    # Оформить заказ
     place_order_button = (By.XPATH, ".//button[normalize-space()='Оформить заказ']")
-
-    # Номер заказа в модалке 
     order_number = (By.XPATH, ".//h2[contains(@class,'Modal_modal__title_shadow')]")
 
     def __init__(self, driver):
@@ -46,7 +32,11 @@ class MainPage(BasePage):
     @allure.step("Проверяем, видно ли (в фокусе) заголовок")
     def is_page_in_focus(self):
         return self.is_element_visible(self.make_burger_label)
-
+    
+    @allure.step("Проверяем, открыто ли модальное окно с деталями ингредиента")
+    def is_ingredient_modal_opened(self):
+        return self.is_element_visible(self.ingredient_modal_title)
+        
     @allure.step("Переходим в Ленту заказов")
     def go_to_orders_page(self):
         self.click_element(self.order_list_button)
@@ -60,8 +50,8 @@ class MainPage(BasePage):
         self.click_element(self.first_ingredient)
         self.wait_for_element_visible(self.ingredient_modal_title)
 
-    @allure.step("Закрываем модалку деталей ингредиента")
-    def close_ingredient_modal(self):
+    @allure.step("Закрываем модальное окно")
+    def close_modal(self):
         self.click_element(self.modal_close_button)
     
     @allure.step("Получаем значение счётчика у первого ингредиента")
@@ -77,13 +67,14 @@ class MainPage(BasePage):
         source = self.get_element(self.first_ingredient)
         target = self.get_element(self.constructor_drop_area)
         self.drag_and_drop_html5(source, target)
- 
+       
+    @allure.step("Оформляем заказ и получаем его номер")
     def place_order_and_get_number(self):
         self.wait_place_order_enabled()
         self.click_element(self.place_order_button)
-        WebDriverWait(self.driver, 15).until(EC.visibility_of_element_located(self.order_number))
-        time.sleep(5)
-        return self.get_element(self.order_number).text.strip()
+        element = WebDriverWait(self.driver, 15).until(EC.visibility_of_element_located(self.order_number))
+        WebDriverWait(self.driver, 15).until(lambda d: int(element.text.strip()) > 9999)
+        return element.text.strip()
     
     @allure.step("Ждём, что кнопка 'Оформить заказ' активна")
     def wait_place_order_enabled(self):
